@@ -1,9 +1,13 @@
 package structs
 
+import "time"
+
 type Transaction struct {
-	Type   string  `json:"type"`
-	Info   string  `json:"info"`
-	Amount float64 `json:"amount"`
+	ID         int       `json:"id"`
+	Type       string    `json:"type"`
+	Info       string    `json:"info"`
+	Amount     float64   `json:"amount"`
+	Occured_At time.Time `json:"time"`
 }
 
 type UserAccount struct {
