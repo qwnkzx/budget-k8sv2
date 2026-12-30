@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS transactions (
+		id UUID PRIMARY KEY,
+		info VARCHAR(200) NOT NULL,
+		amount BIGINT NOT NULL,
+		occured_at TIMESTAMPTZ NOT NULL,
+		type VARCHAR(200) NOT NULL
+	);
+
