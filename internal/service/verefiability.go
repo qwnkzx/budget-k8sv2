@@ -7,6 +7,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/google/uuid"
 )
 
 var (
@@ -18,6 +20,10 @@ var (
 	ErrEmptyType     = errors.New("тип транзакции не может быть пустым")
 	ErrToApplyAuthor = errors.New("Неверно указано имя")
 )
+
+func GenerateID() string {
+	return uuid.New().String()
+}
 
 func CheckName(name string) error {
 	if name == "" {
@@ -56,13 +62,6 @@ func CheckPassword(pass string) error {
 	return nil
 }
 
-func CheckTransactionS(t []structs.Transaction) ([]structs.Transaction, error) {
-	if t == nil {
-		return make([]structs.Transaction, 0), nil
-	}
-	return t, nil
-}
-
 func CheckTransaction(t structs.Transaction) (structs.Transaction, error) {
 	if t.Amount <= 0 {
 		return structs.Transaction{}, ErrInvalidAmount
@@ -70,9 +69,7 @@ func CheckTransaction(t structs.Transaction) (structs.Transaction, error) {
 	if t.Type == "" {
 		return structs.Transaction{}, ErrEmptyType
 	}
-	if t.Author == "" {
-		return structs.Transaction{}, ErrToApplyAuthor
-	}
+
 	return t, nil
 }
 

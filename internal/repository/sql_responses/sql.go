@@ -37,7 +37,7 @@ func InsertRow(ctx context.Context,
 		t.Amount,
 		now,
 		t.Type,
-		t.Author,
+		t.UserID,
 	)
 
 	if err != nil {
@@ -49,7 +49,7 @@ func InsertRow(ctx context.Context,
 
 // искать по определенной транзакции
 func SearchIDTransaction(
-	id int,
+	id string,
 	ctx context.Context,
 	pool *pgxpool.Pool,
 ) (error, structs.Transaction) {
@@ -68,7 +68,7 @@ func SearchIDTransaction(
 		&transaction.Amount,
 		&transaction.Occured_At,
 		&transaction.Type,
-		&transaction.Author,
+		&transaction.UserID,
 	)
 
 	if err != nil {
