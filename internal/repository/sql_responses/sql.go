@@ -11,8 +11,10 @@ import (
 )
 
 var (
-	FaildToSendSQL      = errors.New("failed to send SQL")
-	TransactionNotFound = errors.New("This transaction not found")
+	FaildToSendSQL        = errors.New("failed to send SQL")
+	TransactionNotFound   = errors.New("This transaction not found")
+	FailedDeleteFromTable = errors.New("Failed delete from table")
+	FailedSort            = errors.New("Failed to sort")
 )
 
 // добавить транзакцию
@@ -133,4 +135,48 @@ func FindByTypeOfTransaction(
 	listTransactions = append(listTransactions, values...)
 
 	return listTransactions, nil
+}
+
+// удаление из таблицы
+func DeleteFromTable(
+	ctx context.Context,
+	pool *pgxpool.Pool,
+	id_transaction string,
+) error {
+	sqlQuery := `
+	DELETE FROM transactions WHERE id = $1;
+	`
+	_, err := pool.Exec(ctx, sqlQuery, id_transaction)
+	if err != nil {
+		return FailedDeleteFromTable
+	}
+
+	return nil
+}
+func SortByIncomeExpenses(
+	ctx context.Context,
+	pool *pgxpool.Pool,
+	Type string,
+) ([]structs.Transaction, error) {
+	sqlQuery := `
+	SELECT id, info, amount, occured_at, type, author FROM transactions 
+	WHERE type = $1 
+	`
+
+	rows, err := pool.Query(ctx, sqlQuery, Type)
+	if err != nil {
+		return []structs.Transaction{}, FailedSort
+	}
+
+	values, err := pgx.CollectRows(rows, pgx.RowToStructByName[structs.Transaction])
+	if err != nil {
+		return []structs.Transaction{}, err
+	}
+
+	ListOfTransactions := make([]structs.Transaction, 0)
+
+	ListOfTransactions = append(ListOfTransactions, values...)
+
+	return ListOfTransactions, nil
+
 }
