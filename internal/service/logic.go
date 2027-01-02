@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	sqlresponses "learn_go/internal/repository/sql_responses"
 	"learn_go/internal/structs"
@@ -75,4 +76,31 @@ func GetTransactions(
 		return []structs.Transaction{}, err
 	}
 	return validListTransactions, nil
+}
+
+func DeleteFromDatabase(
+	ctx context.Context,
+	pool *pgxpool.Pool,
+	id string,
+) error {
+	if id == "" {
+		return errors.New("Incorrect to write id transaction")
+	}
+	if err := sqlresponses.DeleteFromTable(ctx, pool, id); err != nil {
+		return sqlresponses.FailedDeleteFromTable
+	}
+	return nil
+}
+
+func SortByType(
+	ctx context.Context,
+	pool *pgxpool.Pool,
+	Type string,
+) ([]structs.Transaction, error) {
+
+	ListOfTRansctions, err := sqlresponses.SortByIncomeExpenses(ctx, pool, Type)
+	if err != nil {
+		return []structs.Transaction{}, sqlresponses.FailedSort
+	}
+	return ListOfTRansctions, nil
 }
